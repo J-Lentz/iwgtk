@@ -32,7 +32,7 @@ struct Device_s {
     // Widgets
     GtkWidget *master;
     GtkWidget *table;
-    GtkWidget *networks_box;
+    GtkWidget *scrolled_window;
     GtkWidget *mac_label;
     GtkWidget *mode_box;
 

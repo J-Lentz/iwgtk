@@ -115,15 +115,9 @@ void window_launch() {
 
     gtk_box_append(GTK_BOX(window->master), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
 
-    window->main = gtk_scrolled_window_new();
-    g_object_ref_sink(window->main);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(window->main), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(window->main), TRUE);
-    gtk_box_append(GTK_BOX(window->master), window->main);
-
     window->known_network_table = gtk_grid_new();
     g_object_ref_sink(window->known_network_table);
-    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(window->main), window->known_network_table);
+    gtk_box_append(GTK_BOX(window->master), window->known_network_table);
 
     gtk_widget_set_margin_start(window->known_network_table, 5);
     gtk_widget_set_margin_end(window->known_network_table, 5);
@@ -154,7 +148,6 @@ void window_rm(Window *window) {
 
     g_object_unref(window->master);
     g_object_unref(window->adapter_hbox);
-    g_object_unref(window->main);
     g_object_unref(window->known_network_button);
     g_object_unref(window->known_network_table);
 
@@ -162,9 +155,23 @@ void window_rm(Window *window) {
     global.window = NULL;
 }
 
+void window_set_content(Window *window, GtkWidget *content) {
+    GtkWidget *header, *separator, *next;
+
+    // The first two children of window->master are the header and the separator.
+    header = gtk_widget_get_first_child(window->master);
+    separator = gtk_widget_get_next_sibling(header);
+
+    while (next = gtk_widget_get_next_sibling(separator)) {
+        gtk_box_remove(GTK_BOX(window->master), next);
+    }
+
+    gtk_box_append(GTK_BOX(window->master), content);
+}
+
 void known_network_table_show(GtkToggleButton *button, Window *window) {
     if (gtk_toggle_button_get_active(button)) {
-	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(window->main), window->known_network_table);
+        window_set_content(window, window->known_network_table);
     }
 }
 

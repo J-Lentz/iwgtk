@@ -67,7 +67,6 @@ struct Window_s {
 
     GtkWidget *master;
     GtkWidget *adapter_hbox;
-    GtkWidget *main;
 
     GtkWidget *known_network_button;
     GtkWidget *known_network_table;
@@ -100,6 +99,7 @@ typedef void (*ObjectIterFunction) (GDBusObjectManager *manager, GDBusObject *ob
 
 void window_launch();
 void window_rm(Window *window);
+void window_set_content(Window *window, GtkWidget *content);
 void known_network_table_show(GtkToggleButton *button, Window *window);
 
 void add_all_dbus_objects(Window *window);
