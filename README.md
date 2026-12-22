@@ -101,6 +101,7 @@ icon is licensed under the [Creative Commons BY
 license](https://creativecommons.org/licenses/by/3.0/us/legalcode).
 
 ## Contributors
+* Silvio Knizek (killermoehre)
 * Ludgie
 * Jove Yu
 * Jaron Viëtor (Thulinma)
