@@ -206,7 +206,7 @@ Device* device_add(Window *window, GDBusObject *object, GDBusProxy *proxy) {
 	gtk_grid_set_column_spacing(GTK_GRID(device->table), 3);
     }
 
-    GtkWidget *scroller = gtk_srolled_window_new();
+    GtkWidget *scroller = gtk_scrolled_window_new();
     gtk_widget_set_hexpand(scroller, TRUE);
     gtk_widget_set_vexpand(scroller, TRUE);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
@@ -268,6 +268,7 @@ void device_remove(Window *window, Device *device) {
     g_object_unref(device->mode_box);
     g_object_unref(device->master);
     g_object_unref(device->table);
+    g_object_unref(device->networks_box);
     g_object_unref(device->mac_label);
 
     g_signal_handler_disconnect(device->proxy, device->handler_update);
