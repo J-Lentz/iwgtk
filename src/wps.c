@@ -119,7 +119,7 @@ void wps_pin_dialog_submit(WPSDialog *wps_dialog) {
 	g_variant_new("(s)", pin),
 	G_DBUS_CALL_FLAGS_NONE,
 	G_MAXINT,
-	NULL,
+	wps_dialog->wps->cancellable,
 	(GAsyncReadyCallback) wps_pin_callback,
 	wps_dialog->wps);
 
@@ -134,7 +134,7 @@ void wps_connect_pushbutton(WPS *wps) {
 	NULL,
 	G_DBUS_CALL_FLAGS_NONE,
 	G_MAXINT,
-	NULL,
+	wps->cancellable,
 	(GAsyncReadyCallback) wps_pushbutton_callback,
 	wps);
 
@@ -165,6 +165,7 @@ WPS* wps_add(Window *window, GDBusObject *object, GDBusProxy *proxy) {
 
     wps = g_malloc(sizeof(WPS));
     wps->proxy = proxy;
+    wps->cancellable = g_cancellable_new();
     wps->handler_pushbutton = 0;
     wps->handler_pin = 0;
 

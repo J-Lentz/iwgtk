@@ -25,6 +25,7 @@ typedef struct Diagnostic_s Diagnostic;
 struct Diagnostic_s {
     GDBusProxy *proxy;
     GDBusProxy *device_proxy;
+    GCancellable *cancellable;
     GtkWidget *button;
 };
 

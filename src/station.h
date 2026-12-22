@@ -37,6 +37,7 @@ typedef enum {
 struct Station_s {
     GDBusProxy *proxy;
     DPP *dpp;
+    GCancellable *cancellable;
     StationState state;
     gulong handler_update;
 

@@ -81,6 +81,7 @@ Station* station_add(Window *window, GDBusObject *object, GDBusProxy *proxy) {
 
     station = g_malloc(sizeof(Station));
     station->proxy = proxy;
+    station->cancellable = g_cancellable_new();
     station->dpp = NULL;
     station->state = STATION_SCANNING;
     station->n_networks = 0;
@@ -146,6 +147,7 @@ Station* station_add(Window *window, GDBusObject *object, GDBusProxy *proxy) {
 }
 
 void station_remove(Window *window, Station *station) {
+    g_cancellable_cancel(station->cancellable);
     g_signal_handler_disconnect(station->proxy, station->handler_update);
 
     couple_unregister(window, DEVICE_STATION, 1, station);
@@ -206,7 +208,7 @@ void station_network_table_build(Station *station) {
 	NULL,
 	G_DBUS_CALL_FLAGS_NONE,
 	-1,
-	NULL,
+	station->cancellable,
 	(GAsyncReadyCallback) get_networks_callback,
 	station);
 }
@@ -268,22 +270,22 @@ void get_networks_callback(GDBusProxy *proxy, GAsyncResult *res, Station *statio
 
 	g_variant_iter_free(iter);
 	g_variant_unref(ordered_networks);
+
+        if (global.state & SHOW_HIDDEN_NETWORKS) {
+	    g_dbus_proxy_call(
+	        proxy,
+	        "GetHiddenAccessPoints",
+	        NULL,
+	        G_DBUS_CALL_FLAGS_NONE,
+	        -1,
+	        station->cancellable,
+	        (GAsyncReadyCallback) get_hidden_networks_callback,
+	        station);
+        }
     }
     else {
 	g_printerr("Failed to retrieve available network list: %s\n", err->message);
 	g_error_free(err);
-    }
-
-    if (global.state & SHOW_HIDDEN_NETWORKS) {
-	g_dbus_proxy_call(
-	    proxy,
-	    "GetHiddenAccessPoints",
-	    NULL,
-	    G_DBUS_CALL_FLAGS_NONE,
-	    -1,
-	    NULL,
-	    (GAsyncReadyCallback) get_hidden_networks_callback,
-	    station);
     }
 }
 

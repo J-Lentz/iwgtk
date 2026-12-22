@@ -26,7 +26,7 @@ void diagnostic_launch(Diagnostic *diagnostic) {
 	NULL,
 	G_DBUS_CALL_FLAGS_NONE,
 	-1,
-	NULL,
+	diagnostic->cancellable,
 	(GAsyncReadyCallback) diagnostic_results_cb,
 	diagnostic);
 }
@@ -146,6 +146,7 @@ Diagnostic* diagnostic_add(Window *window, GDBusObject *object, GDBusProxy *prox
 
     diagnostic = g_malloc(sizeof(Diagnostic));
     diagnostic->proxy = proxy;
+    diagnostic->cancellable = g_cancellable_new();
 
     diagnostic->button = gtk_button_new_with_label(_("Diagnostics"));
     g_object_ref_sink(diagnostic->button);
@@ -157,6 +158,7 @@ Diagnostic* diagnostic_add(Window *window, GDBusObject *object, GDBusProxy *prox
 }
 
 void diagnostic_remove(Window *window, Diagnostic *diagnostic) {
+    g_cancellable_cancel(diagnostic->cancellable);
     couple_unregister(window, DEVICE_DIAGNOSTIC, 1, diagnostic);
     g_object_unref(diagnostic->button);
     g_free(diagnostic);

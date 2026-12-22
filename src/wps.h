@@ -26,6 +26,7 @@ typedef struct WPSDialog_s WPSDialog;
 struct WPS_s {
     GDBusProxy *proxy;
     Station *station;
+    GCancellable *cancellable;
     gulong handler_pushbutton;
     gulong handler_pin;
 
