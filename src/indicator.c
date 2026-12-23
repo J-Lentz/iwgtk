@@ -62,6 +62,7 @@ Indicator* indicator_new(GDBusProxy *device_proxy) {
     indicator->next = NULL;
     indicator->update_mode_handler = 0;
     indicator->signal_agent_id = 0;
+    indicator->portal_check = NULL;
 
     device_object = g_dbus_interface_get_object(G_DBUS_INTERFACE(device_proxy));
 
@@ -100,6 +101,7 @@ void indicator_rm(Indicator *indicator) {
 	g_dbus_connection_unregister_object(g_dbus_proxy_get_connection(indicator->proxy), indicator->signal_agent_id);
     }
 
+    portal_check_stop(&indicator->portal_check);
     sni_rm(indicator->sni);
 
     g_signal_handler_disconnect(indicator->device_proxy, indicator->update_device_handler);
@@ -185,6 +187,11 @@ void indicator_set_station(Indicator *indicator) {
 	indicator->status = INDICATOR_STATION_CONNECTED;
 	indicator_set_station_connected_title(indicator, _("Connected to %s"));
 
+	/* Check once per connection, not on every property change or roam */
+	if (global.portal_url && !indicator->portal_check) {
+	    indicator->portal_check = portal_check_start(global.portal_url);
+	}
+
 	if (indicator->level <= N_SIGNAL_THRESHOLDS) {
 	    indicator_set_station_connected(indicator);
 	}
@@ -199,6 +206,10 @@ void indicator_set_station(Indicator *indicator) {
     }
     else {
 	indicator->status = INDICATOR_STATION_DISCONNECTED;
+
+	if (strcmp(state, "roaming")) {
+	    portal_check_stop(&indicator->portal_check);
+	}
 	sni_title_set(indicator->sni, _("Not connected to any wireless network"));
 	sni_icon_pixmap_set(indicator->sni,
 		symbolic_icon_get_surface(ICON_STATION_OFFLINE, &colors.station_disconnected));

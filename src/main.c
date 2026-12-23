@@ -248,6 +248,16 @@ static void config_set_values(GKeyFile *conf) {
 
     global.last_connection_time_fmt = g_key_file_get_string(conf, "known-network", "last-connection-time.format", NULL);
 
+    g_clear_pointer(&global.portal_url, g_free);
+
+    if (config_get_bool(conf, "captive-portal", "check", FALSE)) {
+	global.portal_url = g_key_file_get_string(conf, "captive-portal", "url", NULL);
+
+	if (!global.portal_url) {
+	    global.portal_url = g_strdup(PORTAL_DEFAULT_URL);
+	}
+    }
+
     global.width = config_get_int(conf, "window", "width", 440);
     global.height = config_get_int(conf, "window", "height", 600);
 

@@ -41,6 +41,7 @@ struct Indicator_s {
     gulong update_adapter_handler;
     gulong update_mode_handler;
     guint signal_agent_id;
+    GCancellable *portal_check;
 
     IndicatorStatus status;
     guint8 level;
