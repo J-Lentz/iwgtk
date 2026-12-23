@@ -13,6 +13,7 @@ src_files = files(
     'known_network.c',
     'main.c',
     'network.c',
+    'portal.c',
     'sni.c',
     'station.c',
     'switch.c',

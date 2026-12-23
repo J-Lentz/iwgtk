@@ -119,6 +119,7 @@ struct CallbackMessages_s {
 #include "agent.h"
 #include "network.h"
 #include "hidden.h"
+#include "portal.h"
 
 #include "switch.h"
 

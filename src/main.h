@@ -39,6 +39,7 @@ struct GlobalData_s {
     int height;
     guint8 state;
     gchar *last_connection_time_fmt;
+    gchar *portal_url;
 };
 
 extern GlobalData global;
